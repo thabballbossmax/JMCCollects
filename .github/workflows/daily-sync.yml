@@ -25,13 +25,27 @@ jobs:
       CARDLADDER_EMAIL: ${{ secrets.CARDLADDER_EMAIL }}
       CARDLADDER_PASSWORD: ${{ secrets.CARDLADDER_PASSWORD }}
     steps:
+      - name: Check setup
+        id: setup
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::notice::Skipped: add the DATABASE_URL secret (Settings > Secrets and variables > Actions) to turn on the daily update."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.setup.outputs.ready == 'true'
       - uses: actions/setup-node@v4
+        if: steps.setup.outputs.ready == 'true'
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+        if: steps.setup.outputs.ready == 'true'
       - name: Apply database migrations
+        if: steps.setup.outputs.ready == 'true'
         run: npm run db:migrate
       - name: Import from Collectr and update prices
+        if: steps.setup.outputs.ready == 'true'
         run: npm run sync -- ${{ inputs.prices_only && '--prices' || '' }}

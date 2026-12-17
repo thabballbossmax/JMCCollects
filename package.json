@@ -11,7 +11,7 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "sync": "tsx scripts/sync.ts",
     "create-org": "tsx scripts/create-org.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
