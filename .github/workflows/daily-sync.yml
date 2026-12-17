@@ -1,0 +1,37 @@
+name: Daily price update
+
+# Runs once a day after TCGplayer's daily price refresh (around 20:00 UTC), and on demand
+# from the Actions tab ("Run workflow").
+on:
+  schedule:
+    - cron: "17 21 * * *"
+  workflow_dispatch:
+    inputs:
+      prices_only:
+        description: "Skip the Collectr import and only refresh prices"
+        type: boolean
+        default: false
+
+concurrency:
+  group: daily-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      CARDLADDER_EMAIL: ${{ secrets.CARDLADDER_EMAIL }}
+      CARDLADDER_PASSWORD: ${{ secrets.CARDLADDER_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Apply database migrations
+        run: npm run db:migrate
+      - name: Import from Collectr and update prices
+        run: npm run sync -- ${{ inputs.prices_only && '--prices' || '' }}

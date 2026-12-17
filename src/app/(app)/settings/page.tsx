@@ -8,6 +8,9 @@ import { InviteForm, MemberRow, SettingsForm, SyncButton } from "./forms";
 
 export const metadata = { title: "Settings" };
 
+// "Sync now" runs the full import + pricing in this request; allow up to 5 minutes on Vercel.
+export const maxDuration = 300;
+
 export default async function SettingsPage({ searchParams }: PageProps<"/settings">) {
   const user = await requireUser(["owner", "manager"]);
   const sp = await searchParams;
