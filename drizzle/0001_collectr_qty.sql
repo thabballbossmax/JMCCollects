@@ -1,0 +1,1 @@
+ALTER TABLE "items" ADD COLUMN "last_collectr_qty" integer;
