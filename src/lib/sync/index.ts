@@ -197,10 +197,12 @@ async function getMatch(
 type Pair = { card: Card; gradeKey: string; collectrPrice: number | null };
 
 /** Price every card+grade that some org currently holds (or only one org's, if given). */
-export async function priceAll(log: Logger, orgId?: string) {
-  const where = orgId
-    ? and(eq(t.items.orgId, orgId), inArray(t.items.status, ["in_stock", "removed"]))
-    : inArray(t.items.status, ["in_stock", "removed"]);
+export async function priceAll(log: Logger, orgId?: string, cardIds?: string[]) {
+  const where = and(
+    inArray(t.items.status, ["in_stock", "removed"]),
+    orgId ? eq(t.items.orgId, orgId) : undefined,
+    cardIds?.length ? inArray(t.items.cardId, cardIds) : undefined,
+  );
   const rows = await db
     .select({ card: t.cards, gradeKey: t.items.gradeKey, collectrPrice: t.items.collectrPrice })
     .from(t.items)

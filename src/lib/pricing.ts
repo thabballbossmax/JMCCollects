@@ -98,10 +98,10 @@ export function valueRaw(i: RawInputs, tolerancePct = 20): Valuation {
 
 export const FLAG_LABELS: Record<ValuationFlag, string> = {
   no_komp: "Not found on Komp",
-  komp_outlier: "Komp disagrees with Alt/Card Ladder",
+  komp_outlier: "Sources disagree",
   low_sales: "Few recent sales",
-  no_slab_data: "No graded comps found",
-  raw_divergence: "Recent sales far from market",
+  no_slab_data: "No graded comps",
+  raw_divergence: "Sales ≠ market",
   no_raw_data: "No TCGplayer price",
   fallback_collectr: "Using Collectr's price",
 };
